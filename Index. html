@@ -1,0 +1,99 @@
+Pro trader hub 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Trader Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#17243a;padding:20px;text-align:center}
+h1{color:#36d399;margin:0}
+main{padding:16px;max-width:850px;margin:auto}
+.card{background:#1c2b42;padding:18px;border-radius:12px;margin:15px 0}
+h2{color:#36d399;font-size:19px}
+input,button{padding:12px;border-radius:7px;border:0;margin:5px 0}
+input{width:100%;background:#fff;color:#111}
+button{background:#10b981;color:white;font-weight:bold;cursor:pointer}
+.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.digit{padding:14px 5px;text-align:center;border-radius:9px;background:#334155}
+.digit strong{font-size:23px}
+.green{background:#16834d}
+.blue{background:#2463b5}
+.red{background:#b83240}
+.yellow{background:#b58a18;color:#111}
+.small{color:#b9c7d8;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>PRO TRADER HUB</h1>
+<p>Deriv Trading Analysis Platform</p>
+</header>
+<main>
+<div class="card">
+<h2>Trading Dashboard</h2>
+<p>Welcome to Pro Trader Hub</p>
+<p>Account: <strong>Not connected</strong></p>
+<p>Market: <strong>Awaiting connection</strong></p>
+<p class="small">Analysis mode – no live trades are being placed.</p>
+</div>
+
+<div class="card">
+<h2>Digit Analyzer (0–9)</h2>
+<p>Enter historical digits separated by spaces or commas.</p>
+<input id="history" placeholder="Example: 1 5 3 7 2 5 8 1 0 4">
+<button onclick="analyze()">Analyze Digits</button>
+<div id="result" class="digits"></div>
+<p id="summary" class="small"></p>
+</div>
+
+<div class="card">
+<h2>Signal Generator</h2>
+<p id="signal">Enter digits to begin analysis.</p>
+<p class="small">Historical frequency is not a guarantee of the next result.</p>
+</div>
+
+<div class="card">
+<h2>Trading Bots</h2>
+<p>Status: Not connected</p>
+<p class="small">Automated trading will be added after API integration and testing.</p>
+</div>
+</main>
+<script>
+function analyze(){
+ const raw=document.getElementById('history').value;
+ const digits=raw.match(/[0-9]/g);
+ if(!digits || digits.length<2){
+  alert("Enter at least two historical digits.");
+  return;
+ }
+ let counts=Array(10).fill(0);
+ digits.forEach(d=>counts[Number(d)]++);
+ let ranked=counts.map((n,i)=>({digit:i,count:n}))
+ .sort((a,b)=>b.count-a.count || a.digit-b.digit);
+ let colors={};
+ ranked.forEach((item,index)=>{
+  if(index===0) colors[item.digit]="green";
+  else if(index===1) colors[item.digit]="blue";
+  else if(index===9) colors[item.digit]="red";
+  else if(index===8) colors[item.digit]="yellow";
+ });
+ let html="";
+ for(let i=0;i<10;i++){
+  let pct=(counts[i]/digits.length*100).toFixed(1);
+  html+=`<div class="digit ${colors[i]||''}">
+  <strong>${i}</strong><br>${pct}%<br>
+  <small>${counts[i]} times</small></div>`;
+ }
+ document.getElementById("result").innerHTML=html;
+ document.getElementById("summary").textContent=
+ "Analyzed "+digits.length+" digits. Green = most frequent; blue = second; red = least; yellow = second least.";
+ document.getElementById("signal").textContent=
+ "Most frequent historical digit: "+ranked[0].digit+
+ ". This is frequency analysis, not a prediction.";
+}
+</script>
+</body>
+</html>
